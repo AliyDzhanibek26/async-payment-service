@@ -22,7 +22,6 @@ class OutboxEvent(Base):
     )
     event_type: Mapped[str] = mapped_column(String(100), nullable=False)
     payload: Mapped[dict] = mapped_column(JSONB, nullable=False)
-    # published=False — событие ещё не отправлено в брокер
     published: Mapped[bool] = mapped_column(nullable=False, default=False, index=True)
     retry_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     created_at: Mapped[datetime] = mapped_column(
