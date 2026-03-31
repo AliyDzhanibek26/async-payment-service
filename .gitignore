@@ -1,0 +1,54 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+.Python
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Environment variables — никогда не коммитим секреты
+.env
+.env.local
+.env.*.local
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Alembic — кэш не нужен, только сами миграции
+*.pyc
+
+# Docker volumes (если монтируются локально)
+postgres_data/
+rabbitmq_data/
+
+# Логи
+*.log
+logs/
+
+# Mypy
+.mypy_cache/
+
+# Ruff / linter cache
+.ruff_cache/
