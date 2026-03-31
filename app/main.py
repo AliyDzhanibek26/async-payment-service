@@ -1,15 +1,19 @@
+import asyncio
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.services.outbox_service import run_outbox_publisher
 from app.worker.consumer import broker
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await broker.connect()
+    publisher_task = asyncio.create_task(run_outbox_publisher())
     yield
+    publisher_task.cancel()
     await broker.close()
 
 

@@ -4,10 +4,9 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.models.outbox import OutboxEvent
 from app.models.payment import Payment, PaymentStatus
 from app.schemas.payment import PaymentCreate
-from app.worker.consumer import broker
-from app.config import settings
 
 
 async def create_payment(
@@ -16,7 +15,7 @@ async def create_payment(
     idempotency_key: str,
 ) -> tuple[Payment, bool]:
     """
-    Создаёт платёж или возвращает существующий по idempotency_key.
+    Создаёт платёж и outbox-событие в одной транзакции.
     Возвращает (payment, created) — created=False если ключ уже существует.
     """
     existing = await db.scalar(
@@ -46,7 +45,12 @@ async def create_payment(
         )
         return existing, False
 
-    await broker.publish(str(payment.id), queue=settings.payments_queue)
+    outbox_event = OutboxEvent(
+        event_type="payment.created",
+        payload={"payment_id": str(payment.id)},
+    )
+    db.add(outbox_event)
+
     return payment, True
 
 

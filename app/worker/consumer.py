@@ -28,8 +28,8 @@ _payments_queue = RabbitQueue(
 
 
 @broker.subscriber(_payments_queue)
-async def handle_payment(payment_id: str) -> None:
-    pid = uuid.UUID(payment_id)
+async def handle_payment(body: dict) -> None:
+    pid = uuid.UUID(body["payment_id"])
     logger.info("Processing payment: %s", pid)
 
     processing_time = random.uniform(
