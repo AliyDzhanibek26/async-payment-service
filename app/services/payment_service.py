@@ -1,5 +1,4 @@
 import uuid
-from decimal import Decimal
 
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -7,6 +6,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.payment import Payment, PaymentStatus
 from app.schemas.payment import PaymentCreate
+from app.worker.consumer import broker
+from app.config import settings
 
 
 async def create_payment(
@@ -45,6 +46,7 @@ async def create_payment(
         )
         return existing, False
 
+    await broker.publish(str(payment.id), queue=settings.payments_queue)
     return payment, True
 
 
